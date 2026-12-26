@@ -1,0 +1,6 @@
+{
+  "name": "Card Deal Showcase",
+  "description": "Scroll-driven 3D curling card deal component and interactive studio showcase.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

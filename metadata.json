@@ -1,0 +1,6 @@
+{
+  "name": "floo.design — Collaborative Canvas for People & AI Agents",
+  "description": "The design canvas for people and AI agents. Design together, live with Claude Code, Cursor, Codex, and MCP integrations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
