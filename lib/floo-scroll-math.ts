@@ -1,8 +1,3 @@
-import {
-  computeBentoDeckTimeline,
-  type BentoDeckTimeline,
-} from "./card-deal-math";
-
 export const DESIGN_WIDTH = 1440;
 export const DESIGN_HEIGHT = 1036;
 export const STORY_DISTANCE = 2600;
@@ -270,9 +265,6 @@ export interface TimelineFrame {
   badge: BlurStyleValues;
   h1Lines: [BlurStyleValues, BlurStyleValues, BlurStyleValues];
   cta: BlurStyleValues;
-  crmTranslateYPx: number;
-  crmScale: number;
-  crmOpacity: number;
   chessboardOpacity: number;
   chessboardTranslateYPx: number;
   chessboardScale: number;
@@ -324,12 +316,6 @@ export interface TimelineFrame {
   bar0Muted: boolean;
   bar1WidthPct: number;
   rockScale: number;
-  bentoDeck: BentoDeckTimeline;
-}
-
-export interface TimelineOptions {
-  isRtl?: boolean;
-  prefersReducedMotion?: boolean;
 }
 
 export function computeScrollTimeline(
@@ -338,7 +324,6 @@ export function computeScrollTimeline(
   stageWidth = DESIGN_WIDTH,
   stageHeight = DESIGN_HEIGHT,
   isMobile = false,
-  options: TimelineOptions = {},
 ): TimelineFrame {
   const grow = easeOutCubic(segmentProgress(t, 0.1, 0.9));
   const collapse = easeInOutCubic(segmentProgress(s, 0.27, 0.37));
@@ -358,13 +343,9 @@ export function computeScrollTimeline(
   const splitTopPx = insetTarget + collapsedHeroHeightPx + (isMobile ? 10 : 16);
   const splitHeightPx = Math.max(240, stageHeight - splitTopPx - insetTarget);
 
-  const up = easeOutCubic(segmentProgress(t, 1.3, 2.05));
   const climb = easeInOutCubic(segmentProgress(s, 0.025, 0.135));
-  const sink = easeInOutCubic(segmentProgress(s, 0.245, 0.32));
-  const climbDistance = isMobile ? stageHeight * 0.145 : stageHeight * 0.185;
-  const sinkDistance = isMobile ? stageHeight * 0.26 : stageHeight * 0.34;
 
-  // 3D chessboard remains hidden at s = 0, rises from below once Bento reaches solo-showcase focus,
+  // 3D chessboard remains hidden at s = 0, rises from below during scroll showcase,
   // and exits cleanly before the hero folds into the header.
   const boardIn = easeOutCubic(segmentProgress(s, 0.09, 0.19));
   const boardOut = easeInOutCubic(segmentProgress(s, 0.25, 0.315));
@@ -412,9 +393,6 @@ export function computeScrollTimeline(
       computeBlurValues(easeOutCubic(segmentProgress(t, 1.55, 2.1)), 14, lift * 0.8, out),
     ],
     cta: computeBlurValues(easeOutCubic(segmentProgress(t, 1.85, 2.25)), 14, lift * 0.7, out),
-    crmTranslateYPx: 150 * (1 - up) - climbDistance * climb + sinkDistance * sink,
-    crmScale: 1 + climb * (isMobile ? 0.02 : 0.05),
-    crmOpacity: up * (1 - segmentProgress(s, 0.255, 0.315)),
     chessboardOpacity,
     chessboardTranslateYPx: (1 - boardIn) * chessboardRisePx + boardOut * chessboardSinkPx,
     chessboardScale: 0.92 + 0.08 * boardIn - 0.04 * boardOut,
@@ -465,12 +443,5 @@ export function computeScrollTimeline(
     bar0Muted: sw > 0.5,
     bar1WidthPct: segmentProgress(s, SPLIT_PROGRESS, 1) * 100,
     rockScale: 1 + 0.04 * segmentProgress(s, 0.42, 1),
-    bentoDeck: computeBentoDeckTimeline(s, {
-      stageWidth,
-      stageHeight,
-      isMobile,
-      isRtl: options.isRtl ?? false,
-      prefersReducedMotion: options.prefersReducedMotion ?? false,
-    }),
   };
 }

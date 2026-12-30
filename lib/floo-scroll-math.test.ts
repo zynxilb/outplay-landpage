@@ -83,23 +83,12 @@ test("computeScrollTimeline transitions smoothly from full-bleed hero to solo ch
   assert.equal(initial.switchProgress, 0);
   assert.equal(initial.chessboardOpacity, 0);
   assert.equal(initial.chessboardVisible, false);
-  assert.equal(initial.crmOpacity, 1);
-  assert.equal(initial.bentoDeck.idleCount, 9);
-  assert.equal(initial.bentoDeck.activeStripNodeCount, 0);
-
-  const midDeal = computeScrollTimeline(3, 0.09, 1440, 900, false);
-  assert.ok(midDeal.bentoDeck.flyingCount > 0);
-  assert.ok(midDeal.bentoDeck.activeStripNodeCount > 0);
 
   const soloShowcase = computeScrollTimeline(3, 0.21, 1440, 900, false);
   assert.equal(soloShowcase.chessboardVisible, true);
   assert.equal(soloShowcase.chessboardOpacity, 1);
   assert.equal(soloShowcase.chessboardTranslateYPx, 0);
   assert.equal(soloShowcase.chessboardScale, 1);
-  assert.equal(soloShowcase.crmOpacity, 1);
-  assert.equal(soloShowcase.bentoDeck.settledCount, 9);
-  assert.equal(soloShowcase.bentoDeck.activeStripNodeCount, 0);
-  assert.ok(soloShowcase.crmTranslateYPx < -120);
   assert.equal(soloShowcase.h1Lines[0].opacity, 0);
   assert.equal(soloShowcase.cta.opacity, 0);
   assert.equal(soloShowcase.heroLeftPx, 0);
@@ -107,15 +96,12 @@ test("computeScrollTimeline transitions smoothly from full-bleed hero to solo ch
   const soloShowcaseMobile = computeScrollTimeline(3, 0.21, 390, 844, true);
   assert.equal(soloShowcaseMobile.chessboardOpacity, 1);
   assert.equal(soloShowcaseMobile.chessboardTranslateYPx, 0);
-  assert.equal(soloShowcaseMobile.crmOpacity, 1);
-  assert.equal(soloShowcaseMobile.bentoDeck.settledCount, 9);
 
   const agentsPhase = computeScrollTimeline(3, 0.69, 1440, 900, false);
   assert.equal(agentsPhase.heroLeftPx, 16);
   assert.equal(agentsPhase.heroHeightPx, agentsPhase.collapsedHeroHeightPx);
   assert.equal(agentsPhase.chessboardOpacity, 0);
   assert.equal(agentsPhase.chessboardVisible, false);
-  assert.equal(agentsPhase.crmOpacity, 0);
   assert.equal(agentsPhase.h2Visible, true);
   assert.ok(agentsPhase.glassOpacity > 0.9);
   assert.equal(agentsPhase.gfoundLine2.opacity, 1);

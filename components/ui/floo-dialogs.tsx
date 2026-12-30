@@ -10,11 +10,13 @@ interface WaitlistModalProps {
   open: boolean;
   onClose: () => void;
   selectedAgentLabel: string;
+  lang?: "en" | "ar";
 }
 
-export function WaitlistModal({ open, onClose, selectedAgentLabel }: WaitlistModalProps) {
+export function WaitlistModal({ open, onClose, lang = "en" }: WaitlistModalProps) {
+  const isAr = lang === "ar";
   const [email, setEmail] = useState("");
-  const [teamSize, setTeamSize] = useState("2–10");
+  const [level, setLevel] = useState("Intermediate");
   const [error, setError] = useState<string | null>(null);
   const [submittedEmail, setSubmittedEmail] = useState<string | null>(null);
 
@@ -24,7 +26,13 @@ export function WaitlistModal({ open, onClose, selectedAgentLabel }: WaitlistMod
     e.preventDefault();
     const validationError = validateWaitlistEmail(email);
     if (validationError) {
-      setError(validationError);
+      setError(
+        isAr
+          ? !email.trim()
+            ? "يرجى إدخال بريدك الإلكتروني."
+            : "أدخل بريدًا إلكترونيًا صحيحًا (مثال: player@outplay.chess)."
+          : validationError,
+      );
       return;
     }
     setError(null);
@@ -33,29 +41,34 @@ export function WaitlistModal({ open, onClose, selectedAgentLabel }: WaitlistMod
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/35 backdrop-blur-xs p-4"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-xs p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="waitlist-dialog-title"
+      dir={isAr ? "rtl" : "ltr"}
+      lang={lang}
+      style={isAr ? { fontFamily: "'IBM Plex Sans Arabic', 'DM Sans', system-ui, sans-serif", letterSpacing: 0 } : undefined}
     >
       <div className="w-full max-w-md rounded-2xl bg-[#fdfdfd] p-6 shadow-xl border border-neutral-200 text-[#141414]">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h2
               id="waitlist-dialog-title"
-              className="text-2xl font-normal tracking-tight"
-              style={{ fontFamily: "'Fraunces', Georgia, serif" }}
+              className="text-2xl font-medium"
+              style={isAr ? undefined : { fontFamily: "'Fraunces', Georgia, serif", fontWeight: 400, letterSpacing: "-0.02em" }}
             >
-              Get early access
+              {isAr ? "احصل على وصول مبكر" : "Get early access"}
             </h2>
             <p className="mt-1 text-sm text-neutral-600">
-              Invite your team and connect {selectedAgentLabel} to a shared live canvas.
+              {isAr
+                ? "انضم إلى قائمة انتظار Outplay لتجربة التحليل واللعب والتعلم فور الإطلاق."
+                : "Join the Outplay waitlist to experience play, analysis, and learning at launch."}
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Close modal"
+            aria-label={isAr ? "إغلاق النافذة" : "Close modal"}
             className="rounded-lg p-2 text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 transition-colors cursor-pointer"
           >
             <X className="w-4 h-4" />
@@ -66,11 +79,23 @@ export function WaitlistModal({ open, onClose, selectedAgentLabel }: WaitlistMod
           <div className="mt-6 rounded-xl bg-[#f5f8f2] border border-[#dce6d3] p-4">
             <div className="flex items-center gap-2 text-sm font-medium text-[#4a6336]">
               <Check className="w-4 h-4 shrink-0" />
-              <span>Workspace invite reserved</span>
+              <span>{isAr ? "تم حجز مكانك" : "Early access reserved"}</span>
             </div>
             <p className="mt-1.5 text-sm text-neutral-700">
-              We sent an onboarding link and starter MCP key for{" "}
-              <span className="font-medium text-neutral-900">{submittedEmail}</span>.
+              {isAr ? (
+                <>
+                  سنرسل رابط الدعوة إلى{" "}
+                  <span className="font-medium text-neutral-900" dir="ltr">
+                    {submittedEmail}
+                  </span>{" "}
+                  قريبًا.
+                </>
+              ) : (
+                <>
+                  We&rsquo;ll send your invite link to{" "}
+                  <span className="font-medium text-neutral-900">{submittedEmail}</span> soon.
+                </>
+              )}
             </p>
             <button
               type="button"
@@ -81,47 +106,48 @@ export function WaitlistModal({ open, onClose, selectedAgentLabel }: WaitlistMod
               }}
               className="mt-4 w-full rounded-lg bg-[#1e1e1e] px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 transition-colors cursor-pointer"
             >
-              Back to canvas
+              {isAr ? "العودة للصفحة الرئيسية" : "Back to Outplay"}
             </button>
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="mt-5 space-y-4" noValidate>
             <div>
               <label htmlFor="waitlist-email" className="block text-xs font-medium text-neutral-700">
-                Work email
+                {isAr ? "البريد الإلكتروني" : "Email address"}
               </label>
               <input
                 id="waitlist-email"
                 type="email"
+                dir="ltr"
                 value={email}
                 onChange={(e) => {
                   setEmail(e.target.value);
                   if (error) setError(null);
                 }}
-                placeholder="maya@studio.com"
-                className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-[#627e4a] focus:outline-none"
+                placeholder="player@outplay.chess"
+                className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder:text-neutral-400 focus:border-[#F02D36] focus:outline-none"
               />
               {error && (
-                <p role="alert" className="mt-1.5 text-xs text-[#9b4a4a]">
+                <p role="alert" className="mt-1.5 text-xs text-[#b42318]">
                   {error}
                 </p>
               )}
             </div>
 
             <div>
-              <label htmlFor="team-size" className="block text-xs font-medium text-neutral-700">
-                Team size
+              <label htmlFor="player-level" className="block text-xs font-medium text-neutral-700">
+                {isAr ? "مستواك في الشطرنج" : "Chess experience"}
               </label>
               <select
-                id="team-size"
-                value={teamSize}
-                onChange={(e) => setTeamSize(e.target.value)}
-                className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 focus:border-[#627e4a] focus:outline-none"
+                id="player-level"
+                value={level}
+                onChange={(e) => setLevel(e.target.value)}
+                className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 focus:border-[#F02D36] focus:outline-none"
               >
-                <option value="Solo">Solo designer or builder</option>
-                <option value="2–10">2–10 collaborators</option>
-                <option value="11–50">11–50 collaborators</option>
-                <option value="50+">50+ organization</option>
+                <option value="Beginner">{isAr ? "مبتدئ" : "Beginner"}</option>
+                <option value="Intermediate">{isAr ? "متوسط" : "Intermediate"}</option>
+                <option value="Advanced">{isAr ? "متقدم" : "Advanced"}</option>
+                <option value="Club / Master">{isAr ? "لاعب نادٍ / أستاذ" : "Club / Master"}</option>
               </select>
             </div>
 
@@ -131,13 +157,13 @@ export function WaitlistModal({ open, onClose, selectedAgentLabel }: WaitlistMod
                 onClick={onClose}
                 className="rounded-lg px-4 py-2.5 text-sm font-medium text-neutral-600 hover:bg-neutral-100 transition-colors cursor-pointer"
               >
-                Cancel
+                {isAr ? "إلغاء" : "Cancel"}
               </button>
               <button
                 type="submit"
                 className="rounded-lg bg-[#1e1e1e] px-5 py-2.5 text-sm font-medium text-white hover:bg-neutral-800 transition-colors cursor-pointer"
               >
-                Request access
+                {isAr ? "اطلب الوصول" : "Request access"}
               </button>
             </div>
           </form>
