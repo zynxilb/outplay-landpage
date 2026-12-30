@@ -4,7 +4,7 @@ import {
   buildMcpConfigJson,
   validateWaitlistEmail,
   type IntegrationItem,
-} from "@/lib/floo-scroll-math";
+} from "@/lib/outplay-scroll-math";
 
 interface WaitlistModalProps {
   open: boolean;

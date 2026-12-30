@@ -1,6 +1,6 @@
 {
-  "name": "floo.design — Collaborative Canvas for People & AI Agents",
-  "description": "The design canvas for people and AI agents. Design together, live with Claude Code, Cursor, Codex, and MCP integrations.",
+  "name": "Outplay — Chess is not just a game. It’s a world.",
+  "description": "Play, learn, analyze, compete, and connect. Everything that makes chess worth playing, brought together in one place.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

@@ -187,12 +187,12 @@ export function buildMcpConfigJson(agentName = "Claude Code"): string {
   return JSON.stringify(
     {
       mcpServers: {
-        floo: {
+        outplay: {
           command: "npx",
-          args: ["-y", "@floo-design/mcp-server"],
+          args: ["-y", "@outplay/mcp-server"],
           env: {
-            FLOO_AGENT_CLIENT: agentName.toLowerCase().replace(/\s+/g, "-"),
-            FLOO_WORKSPACE: "team-space",
+            OUTPLAY_AGENT_CLIENT: agentName.toLowerCase().replace(/\s+/g, "-"),
+            OUTPLAY_WORKSPACE: "team-space",
           },
         },
       },

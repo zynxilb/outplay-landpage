@@ -12,7 +12,7 @@ import {
   getWindowScrollTopForTrackFraction,
   STORY_DISTANCE,
   validateWaitlistEmail,
-} from "./floo-scroll-math";
+} from "./outplay-scroll-math";
 
 test("clamp01 bounds inputs between 0 and 1", () => {
   assert.equal(clamp01(-0.5), 0);
@@ -122,12 +122,12 @@ test("getScrollTopForFraction maps normalized progress to scroll pixels", () => 
 
 test("buildMcpConfigJson emits valid MCP server JSON", () => {
   const parsed = JSON.parse(buildMcpConfigJson("Claude Code"));
-  assert.equal(parsed.mcpServers.floo.command, "npx");
-  assert.equal(parsed.mcpServers.floo.env.FLOO_AGENT_CLIENT, "claude-code");
+  assert.equal(parsed.mcpServers.outplay.command, "npx");
+  assert.equal(parsed.mcpServers.outplay.env.OUTPLAY_AGENT_CLIENT, "claude-code");
 });
 
 test("validateWaitlistEmail accepts valid emails and rejects invalid input", () => {
   assert.equal(validateWaitlistEmail(""), "Please enter your work or personal email.");
   assert.ok(validateWaitlistEmail("not-an-email") !== null);
-  assert.equal(validateWaitlistEmail("maya@floo.design"), null);
+  assert.equal(validateWaitlistEmail("maya@outplay.chess"), null);
 });

@@ -5,20 +5,23 @@ import {
   computeScrollTimeline,
   computeTrackScrollProgress,
   computeViewportFit,
+  easeInOutCubic,
   getWindowScrollTopForTrackFraction,
   INTRO_DURATION_SEC,
-  STORY_DISTANCE,
-  TAB_SCROLL_FRACTIONS,
-} from "@/lib/floo-scroll-math";
-import { BrandGlyph } from "@/components/ui/floo-icons";
-import { WaitlistModal } from "@/components/ui/floo-dialogs";
+  segmentProgress,
+} from "@/lib/outplay-scroll-math";
+
+import { BrandGlyph } from "@/components/ui/outplay-icons";
+import { WaitlistModal } from "@/components/ui/outplay-dialogs";
 import { OutplayAnalyzeDemo } from "@/components/ui/outplay-analyze-demo";
+
+const COMPACT_STORY_DISTANCE = 1650;
 
 /**
  * Outplay landing scroll stage: pure black editorial hero that folds into
  * a header on scroll while keeping the scroll story and canvas mechanics intact.
  */
-export interface FlooLandingScrollProps {
+export interface OutplayLandingScrollProps {
   className?: string;
   dir?: "ltr" | "rtl";
 }
@@ -27,7 +30,7 @@ const SCOPED_CSS = `
 .fld{--ink:#141414}
 .fld *{box-sizing:border-box}
 .fld{position:relative;width:100%;overflow-x:clip;background:#ffffff}
-.fld-body{width:100%;min-height:calc(${STORY_DISTANCE}px + 100svh);margin:0;position:relative;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;background:#ffffff}
+.fld-body{width:100%;min-height:calc(${COMPACT_STORY_DISTANCE}px + 100svh);margin:0;position:relative;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;background:#ffffff}
 .fld[data-lang="ar"] .fld-body{font-family:'IBM Plex Sans Arabic','DM Sans',system-ui,sans-serif;letter-spacing:0}
 .fld .stage{position:sticky;top:0;width:100%;height:100svh;overflow:hidden;background:#ffffff}
 .fld svg.i{width:1em;height:1em;fill:currentColor;display:block}
@@ -62,10 +65,10 @@ const SCOPED_CSS = `
 .fld .hero-desc{margin:20px auto 0;max-width:600px;padding:0;text-align:center;font-size:clamp(15px,1.15vw,17px);line-height:1.58;color:#9DA2AE;letter-spacing:-.005em}
 .fld[data-lang="ar"] .hero-desc{letter-spacing:0;line-height:1.72;font-size:clamp(15.5px,1.2vw,17.5px);max-width:580px}
 .fld .cta-group{margin:34px auto 0;width:max-content;max-width:100%;display:flex;align-items:center;justify-content:center;gap:12px;pointer-events:auto}
-.fld .cta{width:max-content;min-width:168px;padding:0 28px;height:52px;border-radius:9px;background:#F5F5F5;color:#000000;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:600;cursor:pointer;border:1px solid #262626;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
-.fld .cta:hover{background:#FFFFFF;border-color:#F02D36}
+.fld .cta{width:max-content;min-width:168px;padding:0 28px;height:52px;border-radius:9px;background:#D61F29;color:#FFFFFF;display:inline-flex;align-items:center;justify-content:center;font-size:14.5px;font-weight:600;cursor:pointer;border:1px solid #F02D36;box-shadow:0 10px 28px -12px rgba(240,45,54,.65);transition:background .2s,color .2s,border-color .2s,box-shadow .2s,transform .2s;white-space:nowrap}
+.fld .cta:hover{background:#F02D36;border-color:#FF525A;box-shadow:0 12px 34px -10px rgba(240,45,54,.8);transform:translateY(-1px)}
 .fld .cta-secondary{width:max-content;padding:0 22px;height:52px;border-radius:9px;background:#0A0A0A;color:#D4D4D8;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:500;cursor:pointer;border:1px solid #262626;transition:background .2s,color .2s,border-color .2s;white-space:nowrap}
-.fld .cta-secondary:hover{background:#161616;color:#F5F5F5;border-color:#3a3a3a}
+.fld .cta-secondary:hover{background:#161616;color:#F5F5F5;border-color:rgba(240,45,54,.55)}
 .fld .h2{position:absolute;left:0;right:0;top:58%;transform:translateY(-50%);max-width:920px;margin:0 auto;padding:0 24px;text-align:center;color:#F5F5F5;text-wrap:balance;z-index:4;opacity:0;pointer-events:none;display:flex;flex-direction:column;align-items:center;gap:10px}
 .fld .h2-brand{font-size:clamp(34px,3.8vw,52px);line-height:1;letter-spacing:-.04em;color:#F5F5F5}
 .fld .h2-tagline{font-family:'Fraunces',Georgia,serif;font-variation-settings:'opsz' 72;font-weight:400;letter-spacing:-.02em;font-size:clamp(16px,1.55vw,21px);line-height:1.25;color:#B8BBC6}
@@ -84,6 +87,8 @@ const SCOPED_CSS = `
 @keyframes cueBob{0%,100%{transform:translateY(0)}50%{transform:translateY(3px)}}
 .fld .hint{position:absolute;left:0;right:0;margin:0 auto;bottom:14px;width:20px;height:28px;border:2px solid rgba(245,245,245,.4);border-radius:12px;z-index:5;opacity:0;pointer-events:none}
 .fld .hint i{position:absolute;left:50%;top:6px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:#F5F5F5;animation:wheel 1.6s cubic-bezier(.5,0,.3,1) infinite}
+.fld .hint-dark{position:absolute;left:0;right:0;margin:0 auto;bottom:22px;width:20px;height:28px;border:2px solid rgba(10,10,10,.36);border-radius:12px;z-index:3;opacity:0;pointer-events:none;transition:opacity .18s ease}
+.fld .hint-dark i{position:absolute;left:50%;top:6px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:#0A0A0A;animation:wheel 1.6s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes wheel{0%{transform:translateY(0);opacity:0}25%{opacity:1}70%{transform:translateY(9px);opacity:0}100%{opacity:0}}
 .fld .closing-cta{position:absolute;left:0;right:0;z-index:1;overflow:hidden;color:#0A0A0A;opacity:0;pointer-events:none;will-change:opacity}
 .fld .closing-beat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;will-change:opacity,transform,filter}
@@ -105,6 +110,9 @@ const SCOPED_CSS = `
   .fld .hero-desc{margin-top:16px;font-size:clamp(14.5px,1.25vw,16.5px)}
   .fld .cta-group{margin-top:26px;gap:10px}
   .fld .cta,.fld .cta-secondary{height:48px}
+}
+@media (max-width:960px){
+  .fld .pill{display:none}
 }
 @media (max-width:767px){
   .fld-body{width:100%!important}
@@ -155,7 +163,7 @@ const SCOPED_CSS = `
   .fld .hint{bottom:12px}
 }
 @media (prefers-reduced-motion:reduce){
-  .fld .cue-chevron{animation:none}
+  .fld .cue-chevron,.fld .hint i,.fld .hint-dark i{animation:none}
 }
 `;
 
@@ -240,7 +248,7 @@ const LANDING_COPY: Record<LandingLang, LandingCopy> = {
   },
 };
 
-export function FlooLandingScroll({ className = "", dir }: FlooLandingScrollProps) {
+export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScrollProps) {
   const scrollerRef = useRef<HTMLDivElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
@@ -261,6 +269,7 @@ export function FlooLandingScroll({ className = "", dir }: FlooLandingScrollProp
   const closingRef = useRef<HTMLElement>(null);
   const closingBeatARef = useRef<HTMLDivElement>(null);
   const closingBeatBRef = useRef<HTMLDivElement>(null);
+  const closingHintRef = useRef<HTMLDivElement>(null);
 
   const [activeChannel, setActiveChannel] = useState<string>("grid");
   const [waitlistOpen, setWaitlistOpen] = useState(false);
@@ -383,7 +392,7 @@ export function FlooLandingScroll({ className = "", dir }: FlooLandingScrollProp
       };
       pg.style.zoom = "";
       pg.style.width = "100%";
-      pg.style.height = `${nextFit.bodyHeight}px`;
+      pg.style.height = `${COMPACT_STORY_DISTANCE + nextFit.stageHeight}px`;
       if (stageRef.current) {
         stageRef.current.style.height = `${nextFit.stageHeight}px`;
       }
@@ -479,21 +488,28 @@ export function FlooLandingScroll({ className = "", dir }: FlooLandingScrollProp
         closingRef.current.style.opacity = f.panelOpacity.toFixed(3);
         closingRef.current.style.pointerEvents = f.panelOpacity > 0.2 ? "auto" : "none";
       }
+      const closingSw = easeInOutCubic(segmentProgress(s, 0.57, 0.66));
+      const beatAOpacity = f.panelOpacity * (1 - closingSw);
+      const beatBOpacity = f.panelOpacity * closingSw;
+
       if (closingBeatARef.current) {
-        const beatAVisible = f.copyAOpacity > 0.08;
-        closingBeatARef.current.style.opacity = f.copyAOpacity.toFixed(3);
-        closingBeatARef.current.style.transform = `translateY(${f.copyATranslateYPx.toFixed(2)}px)`;
-        closingBeatARef.current.style.filter = `blur(${f.copyABlurPx.toFixed(2)}px)`;
+        const beatAVisible = beatAOpacity > 0.08;
+        closingBeatARef.current.style.opacity = beatAOpacity.toFixed(3);
+        closingBeatARef.current.style.transform = `translateY(${((1 - f.panelOpacity) * 10 - closingSw * 14).toFixed(2)}px)`;
+        closingBeatARef.current.style.filter = `blur(${(closingSw * 8).toFixed(2)}px)`;
         closingBeatARef.current.style.pointerEvents = beatAVisible ? "auto" : "none";
-        closingBeatARef.current.style.visibility = f.copyAOpacity > 0.01 ? "visible" : "hidden";
+        closingBeatARef.current.style.visibility = beatAOpacity > 0.01 ? "visible" : "hidden";
       }
       if (closingBeatBRef.current) {
-        const beatBVisible = f.copyBOpacity > 0.08;
-        closingBeatBRef.current.style.opacity = f.copyBOpacity.toFixed(3);
-        closingBeatBRef.current.style.transform = `translateY(${f.copyBTranslateYPx.toFixed(2)}px)`;
-        closingBeatBRef.current.style.filter = `blur(${f.copyBBlurPx.toFixed(2)}px)`;
+        const beatBVisible = beatBOpacity > 0.08;
+        closingBeatBRef.current.style.opacity = beatBOpacity.toFixed(3);
+        closingBeatBRef.current.style.transform = `translateY(${((1 - closingSw) * 14).toFixed(2)}px)`;
+        closingBeatBRef.current.style.filter = `blur(${((1 - closingSw) * 8).toFixed(2)}px)`;
         closingBeatBRef.current.style.pointerEvents = beatBVisible ? "auto" : "none";
-        closingBeatBRef.current.style.visibility = f.copyBOpacity > 0.01 ? "visible" : "hidden";
+        closingBeatBRef.current.style.visibility = beatBOpacity > 0.01 ? "visible" : "hidden";
+      }
+      if (closingHintRef.current) {
+        closingHintRef.current.style.opacity = beatAOpacity.toFixed(3);
       }
     };
 
@@ -580,7 +596,7 @@ export function FlooLandingScroll({ className = "", dir }: FlooLandingScrollProp
     <div
       ref={scrollerRef}
       className={`fld ${className}`}
-      data-testid="floo-landing-scroll"
+      data-testid="outplay-landing-scroll"
       data-lang={lang}
       dir={resolvedDir}
       lang={lang}
@@ -615,7 +631,7 @@ export function FlooLandingScroll({ className = "", dir }: FlooLandingScrollProp
                   type="button"
                   className="video-cue-btn"
                   data-testid="video-continue-scrolling"
-                  onClick={() => scrollToFraction(TAB_SCROLL_FRACTIONS.agents)}
+                  onClick={() => scrollToFraction(0.5)}
                 >
                   <span>{copy.continueScrolling}</span>
                   <ChevronDown className="w-4 h-4 cue-chevron" aria-hidden="true" />
@@ -846,6 +862,15 @@ export function FlooLandingScroll({ className = "", dir }: FlooLandingScrollProp
                 </button>
               </div>
             </div>
+
+            <div
+              className="hint-dark"
+              ref={closingHintRef}
+              data-testid="closing-scroll-hint"
+              aria-hidden="true"
+            >
+              <i />
+            </div>
           </section>
         </div>
       </div>
@@ -867,4 +892,4 @@ export function FlooLandingScroll({ className = "", dir }: FlooLandingScrollProp
   );
 }
 
-export default FlooLandingScroll;
+export default OutplayLandingScroll;

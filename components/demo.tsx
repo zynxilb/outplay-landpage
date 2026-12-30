@@ -1,5 +1,5 @@
-import { FlooLandingScroll } from "@/components/ui/floo-landing-scroll";
+import { OutplayLandingScroll } from "@/components/ui/outplay-landing-scroll";
 
 export default function DemoOne() {
-  return <FlooLandingScroll />;
+  return <OutplayLandingScroll />;
 }
