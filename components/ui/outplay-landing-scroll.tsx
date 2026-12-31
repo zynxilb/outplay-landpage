@@ -13,7 +13,6 @@ import {
 
 import { BrandGlyph } from "@/components/ui/outplay-icons";
 import { WaitlistModal } from "@/components/ui/outplay-dialogs";
-import { OutplayAnalyzeDemo } from "@/components/ui/outplay-analyze-demo";
 
 const COMPACT_STORY_DISTANCE = 1650;
 
@@ -32,13 +31,18 @@ const SCOPED_CSS = `
 .outplay-lp{position:relative;width:100%;overflow-x:clip;background:#000000}
 .outplay-lp-body{width:100%;min-height:calc(${COMPACT_STORY_DISTANCE}px + 100svh);margin:0;position:relative;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;background:#000000}
 .outplay-lp[data-lang="ar"] .outplay-lp-body{font-family:'IBM Plex Sans Arabic','DM Sans',system-ui,sans-serif;letter-spacing:0}
-.outplay-lp .stage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#000000;z-index:1}
+.outplay-lp .stage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#ffffff;z-index:1}
 .outplay-lp svg.i{width:1em;height:1em;fill:currentColor;display:block}
 .outplay-lp .serif{font-family:'Fraunces',Georgia,serif;font-variation-settings:'opsz' 72;font-weight:450;letter-spacing:-.04em}
 .outplay-lp .nav{position:absolute;inset:0 0 auto 0;height:110px;z-index:5}
-.outplay-lp .logo{position:absolute;left:44px;top:39px;display:flex;align-items:center;color:#F5F5F5;text-decoration:none;background:transparent;border:0;padding:0;cursor:pointer}
+.outplay-lp .logo{position:absolute;left:44px;top:28px;display:flex;align-items:center;gap:4px;color:#F5F5F5;text-decoration:none;background:transparent;border:0;padding:0;cursor:pointer}
 .outplay-lp[dir="rtl"] .logo{left:auto;right:44px}
+.outplay-lp .outplay-mark{width:52px;height:52px;object-fit:contain;display:block;flex-shrink:0;mix-blend-mode:lighten;user-select:none}
 .outplay-lp .outplay-wm{font-size:24px;font-weight:500;letter-spacing:-.04em;color:#F5F5F5;line-height:1}
+.outplay-lp[data-lang="ar"] .outplay-wm,.outplay-lp[data-lang="ar"] .h1-brand,.outplay-lp[data-lang="ar"] .h2-brand{font-family:'IBM Plex Sans Arabic','DM Sans',system-ui,sans-serif;font-weight:700;letter-spacing:0}
+.outplay-lp[data-lang="ar"] .outplay-wm{font-size:23px;line-height:1.1}
+.outplay-lp[data-lang="ar"] .h1-brand{line-height:1.38;padding-bottom:.06em}
+.outplay-lp[data-lang="ar"] .h2-brand{line-height:1.3;padding-bottom:.04em}
 .outplay-lp .pill{position:absolute;left:50%;transform:translateX(-50%);top:26px;height:56px;padding:4px;display:flex;gap:5px;background:#0A0A0A;border:1px solid #262626;border-radius:13px}
 .outplay-lp .pb{width:46px;height:46px;border-radius:10px;display:grid;place-items:center;font-size:14px;color:#A1A1AA;cursor:pointer;transition:background .2s,color .2s;border:0;background:transparent}
 .outplay-lp .pb:hover{background:#161616;color:#F5F5F5}
@@ -119,8 +123,9 @@ const SCOPED_CSS = `
 @media (max-width:767px){
   .outplay-lp-body{width:100%!important}
   .outplay-lp .nav{height:122px}
-  .outplay-lp .logo{left:16px;top:24px}
-  .outplay-lp[dir="rtl"] .logo{left:auto;right:16px}
+  .outplay-lp .logo{left:14px;top:16px;gap:2px}
+  .outplay-lp[dir="rtl"] .logo{left:auto;right:14px}
+  .outplay-lp .outplay-mark{width:42px;height:42px}
   .outplay-lp .outplay-wm{font-size:21px}
   .outplay-lp .pill{display:flex;top:66px;left:50%;transform:translateX(-50%);height:44px;padding:3px;gap:4px;border-radius:11px;max-width:calc(100% - 24px)}
   .outplay-lp .pb{width:38px;height:36px;border-radius:8px;font-size:13px}
@@ -181,6 +186,7 @@ const INTRO_VIDEOS: Record<LandingLang, string> = {
 const TEAM_EMAIL = "indense7@gmail.com";
 
 interface LandingCopy {
+  brandName: string;
   navAria: string;
   logoAria: string;
   channelsAria: string;
@@ -188,10 +194,8 @@ interface LandingCopy {
   getStarted: string;
   tagline: string;
   description: string;
-  analyzeCta: string;
   exploreCta: string;
   continueScrolling: string;
-  exploreOutplayCue: string;
   videoAria: string;
   closingTitle: string;
   closingSub: string;
@@ -205,6 +209,7 @@ interface LandingCopy {
 
 const LANDING_COPY: Record<LandingLang, LandingCopy> = {
   en: {
+    brandName: "Outplay",
     navAria: "Primary navigation",
     logoAria: "Outplay — back to top",
     channelsAria: "Workspace channels",
@@ -213,10 +218,8 @@ const LANDING_COPY: Record<LandingLang, LandingCopy> = {
     tagline: "Chess is not just a game. It’s a world.",
     description:
       "Play, learn, analyze, compete, and connect. Everything that makes chess worth playing, brought together in one place.",
-    analyzeCta: "Analyze",
     exploreCta: "Explore Outplay",
     continueScrolling: "Continue scrolling",
-    exploreOutplayCue: "Explore Outplay",
     videoAria: "Outplay brand introduction video",
     closingTitle: "Ready to begin?",
     closingSub: "Sign in to continue your Outplay experience.",
@@ -228,18 +231,17 @@ const LANDING_COPY: Record<LandingLang, LandingCopy> = {
     teamEmailSubject: "Joining the Outplay team",
   },
   ar: {
+    brandName: "أوتبلاي",
     navAria: "التنقل الرئيسي",
-    logoAria: "Outplay — العودة للأعلى",
+    logoAria: "أوتبلاي — العودة للأعلى",
     channelsAria: "قنوات المجتمع",
     langSwitchAria: "اختيار اللغة",
     getStarted: "ابدأ الآن",
     tagline: "الشطرنج ليس مجرد لعبة. إنه عالم.",
     description:
       "العب، تعلّم، حلّل، نافس، وتواصل. كل ما يجعل الشطرنج يستحق اللعب، في مكان واحد.",
-    analyzeCta: "حلّل مباراتك",
-    exploreCta: "استكشف Outplay",
+    exploreCta: "استكشف أوتبلاي",
     continueScrolling: "كمّل التمرير",
-    exploreOutplayCue: "استكشف أوتبلاي",
     videoAria: "فيديو تعريفي لمنصة أوتبلاي",
     closingTitle: "جاهز تبدأ؟",
     closingSub: "سجّل دخولك وابدأ تجربتك مع أوتبلاي.",
@@ -265,7 +267,6 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
   const h1Ref = useRef<HTMLHeadingElement>(null);
   const descRef = useRef<HTMLParagraphElement>(null);
   const ctaRef = useRef<HTMLDivElement>(null);
-  const analyzeBtnRef = useRef<HTMLButtonElement>(null);
   const hintRef = useRef<HTMLDivElement>(null);
   const videoStageRef = useRef<HTMLDivElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -278,7 +279,6 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
 
   const [activeChannel, setActiveChannel] = useState<string>("grid");
   const [waitlistOpen, setWaitlistOpen] = useState(false);
-  const [analyzeOpen, setAnalyzeOpen] = useState(false);
   const [copiedEmail, setCopiedEmail] = useState(false);
   const [lang, setLang] = useState<LandingLang>(() => {
     if (dir === "rtl") return "ar";
@@ -427,12 +427,14 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
       const liveIsMobile = liveW < 768;
       const f = computeScrollTimeline(t, s, liveW, liveH, liveIsMobile);
 
+      const isIntroDone = t >= 0.9;
       if (stageRef.current) {
-        stageRef.current.style.background = s > 0.265 ? "#ffffff" : "#000000";
+        stageRef.current.style.background =
+          isIntroDone && s <= 0.265 ? "#000000" : "#ffffff";
       }
 
       if (heroRef.current) {
-        if (s <= 0.27) {
+        if (isIntroDone && s <= 0.27) {
           heroRef.current.style.left = "0px";
           heroRef.current.style.top = "0px";
           heroRef.current.style.width = "100%";
@@ -671,15 +673,6 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
                   <span>{copy.continueScrolling}</span>
                   <ChevronDown className="w-4 h-4 cue-chevron" aria-hidden="true" />
                 </button>
-                <span className="video-cue-divider" aria-hidden="true" />
-                <button
-                  type="button"
-                  className="video-cue-btn primary"
-                  data-testid="video-explore-outplay"
-                  onClick={() => setAnalyzeOpen(true)}
-                >
-                  {copy.exploreOutplayCue}
-                </button>
               </div>
             </div>
 
@@ -690,9 +683,16 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
                 ref={logoRef}
                 onClick={() => scrollToFraction(0)}
                 aria-label={copy.logoAria}
+                dir={resolvedDir}
               >
-                <span className="outplay-wm serif" dir="ltr">
-                  Outplay
+                <img
+                  src="/assets/aistudio/outplay-avatar-black_a2f53db4.png"
+                  alt=""
+                  className="outplay-mark"
+                  aria-hidden="true"
+                />
+                <span className="outplay-wm serif" dir={resolvedDir}>
+                  {copy.brandName}
                 </span>
               </button>
 
@@ -791,8 +791,8 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
 
             <div className="hero-stack">
               <h1 className="h1" ref={h1Ref}>
-                <span className="h1-brand serif" dir="ltr">
-                  Outplay
+                <span className="h1-brand serif" dir={resolvedDir}>
+                  {copy.brandName}
                 </span>
                 <span className="h1-tagline">{copy.tagline}</span>
               </h1>
@@ -803,19 +803,10 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
 
               <div className="cta-group" ref={ctaRef}>
                 <button
-                  ref={analyzeBtnRef}
                   type="button"
                   className="cta"
-                  data-testid="hero-analyze-cta"
-                  onClick={() => setAnalyzeOpen(true)}
-                >
-                  {copy.analyzeCta}
-                </button>
-                <button
-                  type="button"
-                  className="cta-secondary"
                   data-testid="hero-explore-cta"
-                  onClick={() => scrollToFraction(0.21)}
+                  onClick={() => scrollToFraction(0.5)}
                 >
                   {copy.exploreCta}
                 </button>
@@ -827,8 +818,8 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
             </div>
 
             <h2 className="h2" ref={h2Ref}>
-              <span className="h2-brand serif" dir="ltr">
-                Outplay
+              <span className="h2-brand serif" dir={resolvedDir}>
+                {copy.brandName}
               </span>
               <span className="h2-tagline">{copy.tagline}</span>
             </h2>
@@ -914,13 +905,6 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
         open={waitlistOpen}
         onClose={() => setWaitlistOpen(false)}
         selectedAgentLabel={currentAgent.label}
-        lang={lang}
-      />
-
-      <OutplayAnalyzeDemo
-        open={analyzeOpen}
-        onClose={() => setAnalyzeOpen(false)}
-        returnFocusRef={analyzeBtnRef}
         lang={lang}
       />
     </div>
