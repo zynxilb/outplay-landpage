@@ -29,10 +29,10 @@ export interface OutplayLandingScrollProps {
 const SCOPED_CSS = `
 .outplay-lp{--ink:#141414}
 .outplay-lp *{box-sizing:border-box}
-.outplay-lp{position:relative;width:100%;overflow-x:clip;background:#ffffff}
-.outplay-lp-body{width:100%;min-height:calc(${COMPACT_STORY_DISTANCE}px + 100svh);margin:0;position:relative;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;background:#ffffff}
+.outplay-lp{position:relative;width:100%;overflow-x:clip;background:#000000}
+.outplay-lp-body{width:100%;min-height:calc(${COMPACT_STORY_DISTANCE}px + 100svh);margin:0;position:relative;font-family:'DM Sans',system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;letter-spacing:-.01em;background:#000000}
 .outplay-lp[data-lang="ar"] .outplay-lp-body{font-family:'IBM Plex Sans Arabic','DM Sans',system-ui,sans-serif;letter-spacing:0}
-.outplay-lp .stage{position:sticky;top:0;width:100%;height:100svh;overflow:hidden;background:#ffffff}
+.outplay-lp .stage{position:fixed;inset:0;width:100%;height:100%;overflow:hidden;background:#000000;z-index:1}
 .outplay-lp svg.i{width:1em;height:1em;fill:currentColor;display:block}
 .outplay-lp .serif{font-family:'Fraunces',Georgia,serif;font-variation-settings:'opsz' 72;font-weight:450;letter-spacing:-.04em}
 .outplay-lp .nav{position:absolute;inset:0 0 auto 0;height:110px;z-index:5}
@@ -89,7 +89,7 @@ const SCOPED_CSS = `
 .outplay-lp .hint-dark{position:absolute;left:0;right:0;margin:0 auto;bottom:22px;width:20px;height:28px;border:2px solid rgba(10,10,10,.36);border-radius:12px;z-index:3;opacity:0;pointer-events:none;transition:opacity .18s ease}
 .outplay-lp .hint-dark i{position:absolute;left:50%;top:6px;width:3px;height:6px;margin-left:-1.5px;border-radius:2px;background:#0A0A0A;animation:wheel 1.6s cubic-bezier(.5,0,.3,1) infinite}
 @keyframes wheel{0%{transform:translateY(0);opacity:0}25%{opacity:1}70%{transform:translateY(9px);opacity:0}100%{opacity:0}}
-.outplay-lp .closing-cta{position:absolute;left:0;right:0;z-index:1;overflow:hidden;color:#0A0A0A;opacity:0;pointer-events:none;will-change:opacity}
+.outplay-lp .closing-cta{position:absolute;left:0;right:0;z-index:1;overflow:hidden;background:#ffffff;color:#0A0A0A;opacity:0;pointer-events:none;will-change:opacity}
 .outplay-lp .closing-beat{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;will-change:opacity,transform,filter}
 .outplay-lp .closing-title{margin:0;font-family:'Fraunces',Georgia,serif;font-variation-settings:'opsz' 72;font-weight:500;letter-spacing:-.035em;font-size:clamp(36px,4.2vw,60px);line-height:1.06;color:#0A0A0A;text-wrap:balance;max-width:780px}
 .outplay-lp[data-lang="ar"] .closing-title{font-family:'IBM Plex Sans Arabic','DM Sans',system-ui,sans-serif;font-weight:700;letter-spacing:0;font-size:clamp(32px,3.8vw,52px);line-height:1.22}
@@ -329,7 +329,7 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
   const scrollToFraction = (fraction: number) => {
     const pg = bodyRef.current;
     if (!pg) return;
-    const stageH = stageRef.current?.clientHeight || window.innerHeight || fitRef.current.stageHeight;
+    const stageH = fitRef.current.stageHeight || window.innerHeight;
     const top = getWindowScrollTopForTrackFraction(
       fraction,
       window.scrollY,
@@ -352,35 +352,38 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
     const pg = bodyRef.current;
     if (!el || !pg) return;
 
-    let lockedMobileHeight = 0;
-    let lastMobileWidth = 0;
+    let lockedTouchHeight = 0;
+    let lastTouchWidth = 0;
     let lastAppliedWidth = 0;
     let lastAppliedHeight = 0;
 
     const fit = () => {
       const rawW = document.documentElement.clientWidth || window.innerWidth || el.clientWidth;
       const rawH = window.innerHeight || document.documentElement.clientHeight || 900;
-      const isMob = rawW < 768;
+      const isCoarsePointer =
+        typeof window !== "undefined" &&
+        Boolean(window.matchMedia?.("(pointer: coarse)").matches);
+      const isTouchViewport = rawW < 768 || isCoarsePointer;
 
-      // Stabilize mobile height against minor browser URL-bar chrome collapse during scroll,
-      // while responding immediately to orientation changes or large resizes.
-      let effectiveH = rawH;
-      if (isMob) {
+      // Stabilize scroll-track height against browser URL-bar collapse/expand on BOTH phones
+      // and touch tablets (e.g., Galaxy Tab A9+ >= 768px), while updating on orientation or large resizes.
+      let effectiveTrackH = rawH;
+      if (isTouchViewport) {
         if (
-          rawW !== lastMobileWidth ||
-          lockedMobileHeight === 0 ||
-          Math.abs(rawH - lockedMobileHeight) > 120
+          Math.abs(rawW - lastTouchWidth) > 2 ||
+          lockedTouchHeight === 0 ||
+          Math.abs(rawH - lockedTouchHeight) > 180
         ) {
-          lockedMobileHeight = rawH;
-          lastMobileWidth = rawW;
+          lockedTouchHeight = rawH;
+          lastTouchWidth = rawW;
         }
-        effectiveH = lockedMobileHeight;
+        effectiveTrackH = lockedTouchHeight;
       } else {
-        lockedMobileHeight = 0;
-        lastMobileWidth = 0;
+        lockedTouchHeight = 0;
+        lastTouchWidth = 0;
       }
 
-      const nextFit = computeViewportFit(rawW, effectiveH);
+      const nextFit = computeViewportFit(rawW, effectiveTrackH);
       if (
         nextFit.stageWidth === lastAppliedWidth &&
         nextFit.stageHeight === lastAppliedHeight
@@ -398,12 +401,6 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
       pg.style.zoom = "";
       pg.style.width = "100%";
       pg.style.height = `${COMPACT_STORY_DISTANCE + nextFit.stageHeight}px`;
-      if (stageRef.current) {
-        stageRef.current.style.height = `${nextFit.stageHeight}px`;
-      }
-      if (sceneRef.current) {
-        sceneRef.current.style.height = `${nextFit.stageHeight}px`;
-      }
     };
 
     const ro = new ResizeObserver(fit);
@@ -425,15 +422,29 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
     };
 
     const renderFrame = (t: number, s: number) => {
-      const { stageWidth, stageHeight, isMobile } = fitRef.current;
-      const f = computeScrollTimeline(t, s, stageWidth, stageHeight, isMobile);
+      const liveW = stageRef.current?.clientWidth || fitRef.current.stageWidth;
+      const liveH = stageRef.current?.clientHeight || fitRef.current.stageHeight;
+      const liveIsMobile = liveW < 768;
+      const f = computeScrollTimeline(t, s, liveW, liveH, liveIsMobile);
+
+      if (stageRef.current) {
+        stageRef.current.style.background = s > 0.265 ? "#ffffff" : "#000000";
+      }
 
       if (heroRef.current) {
-        heroRef.current.style.left = `${f.heroLeftPx.toFixed(1)}px`;
-        heroRef.current.style.top = `${f.heroTopPx.toFixed(1)}px`;
-        heroRef.current.style.width = `${f.heroWidthPx.toFixed(1)}px`;
-        heroRef.current.style.height = `${f.heroHeightPx.toFixed(1)}px`;
-        heroRef.current.style.borderRadius = `${f.heroRadiusPx.toFixed(1)}px`;
+        if (s <= 0.27) {
+          heroRef.current.style.left = "0px";
+          heroRef.current.style.top = "0px";
+          heroRef.current.style.width = "100%";
+          heroRef.current.style.height = "100%";
+          heroRef.current.style.borderRadius = "0px";
+        } else {
+          heroRef.current.style.left = `${f.heroLeftPx.toFixed(1)}px`;
+          heroRef.current.style.top = `${f.heroTopPx.toFixed(1)}px`;
+          heroRef.current.style.width = `${f.heroWidthPx.toFixed(1)}px`;
+          heroRef.current.style.height = `${f.heroHeightPx.toFixed(1)}px`;
+          heroRef.current.style.borderRadius = `${f.heroRadiusPx.toFixed(1)}px`;
+        }
       }
       if (navRef.current) navRef.current.style.opacity = f.navOpacity.toFixed(3);
       if (pillRef.current) {
@@ -526,7 +537,7 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
     };
 
     const readTrackProgress = () => {
-      const stageH = stageRef.current?.clientHeight || fitRef.current.stageHeight;
+      const stageH = fitRef.current.stageHeight;
       return computeTrackScrollProgress(pg.getBoundingClientRect().top, pg.offsetHeight, stageH);
     };
 
@@ -585,11 +596,21 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
       renderFrame(skipIntro ? INTRO_DURATION_SEC + 1 : (performance.now() - t0) / 1000, sCurrent);
     };
 
+    const handleOrientationChange = () => {
+      lockedTouchHeight = 0;
+      lastTouchWidth = 0;
+      lastAppliedWidth = 0;
+      lastAppliedHeight = 0;
+      handleResize();
+    };
+
     // Synchronous initial paint before first rAF tick to prevent flash on reload while scrolled.
     renderFrame(skipIntro ? INTRO_DURATION_SEC + 1 : 0, sCurrent);
 
     window.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("resize", handleResize);
+    window.addEventListener("orientationchange", handleOrientationChange);
+    window.visualViewport?.addEventListener("resize", handleResize);
     window.addEventListener("pageshow", handlePageShow);
     if (!skipIntro) {
       rafId = requestAnimationFrame(tick);
@@ -599,6 +620,8 @@ export function OutplayLandingScroll({ className = "", dir }: OutplayLandingScro
       cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("resize", handleResize);
+      window.removeEventListener("orientationchange", handleOrientationChange);
+      window.visualViewport?.removeEventListener("resize", handleResize);
       window.removeEventListener("pageshow", handlePageShow);
       ro.disconnect();
     };

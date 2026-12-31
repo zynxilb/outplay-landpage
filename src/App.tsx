@@ -7,7 +7,7 @@ import { OutplayLandingScroll } from "@/components/ui/outplay-landing-scroll";
 
 export default function App() {
   return (
-    <main className="min-h-screen w-full bg-[#fdfdfd]">
+    <main className="min-h-screen w-full bg-black">
       <OutplayLandingScroll />
     </main>
   );
